@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local env (never commit secrets)
+.env
+.env.local
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Docker volumes (if bind-mounted locally)
+data/
+pgdata/
+qdrant_data/
+neo4j_data/
+
+# Build artifacts
+*.log
+
+# Tests and backups
+frontend/test-results/
+frontend/playwright-report/
+*.dump

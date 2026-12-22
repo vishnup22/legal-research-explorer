@@ -1,0 +1,46 @@
+# Isolated stack for tests. It has its own project name, volumes, and passwords, so it can run
+# beside the application and never touches saved reviews.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait
+#
+# The passwords contain special characters on purpose: startup proves that they are supported.
+name: legal-research-explorer-test
+
+services:
+  postgres:
+    ports: !reset []
+    restart: "no"
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: "t3st p@ss/w:rd#1%"
+      POSTGRES_DB: test_db
+
+  qdrant:
+    ports: !reset []
+    restart: "no"
+
+  neo4j:
+    ports: !reset []
+    restart: "no"
+    environment:
+      NEO4J_AUTH: "neo4j/t3st-p@ss w:rd#1%"
+
+  backend:
+    build:
+      target: test
+    ports: !reset []
+    restart: "no"
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: "t3st p@ss/w:rd#1%"
+      POSTGRES_DB: test_db
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: "t3st-p@ss w:rd#1%"
+      CLIENT_NAME: "Test & Client LLP"
+      ACCESS_CODE: "t3st access code"
+      TEST_STACK: "1"
+
+  frontend:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:18080:80"

@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.test.yml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: docker compose up -d --build --wait
+      - name: Backend checks and tests
+        run: docker compose exec -T backend sh -c "ruff check app tests && mypy app && bandit -q -r app && pytest -q"
+      - name: Known vulnerabilities in Python packages
+        run: docker compose exec -T backend pip-audit -r requirements.txt
+      - name: Frontend checks and browser tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit
+          npm run lint
+          npx playwright install --with-deps chromium-headless-shell
+          npm run test:e2e
+      - if: failure()
+        run: docker compose logs
